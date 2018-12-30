@@ -1,10 +1,10 @@
-DRAFT - WIP
+DRAFT - WIP \
 Installing OKD on oVirt has many advantages, and its also a lot easier these days. Admins and users who like to take container platform management for a spin, on oVirt will be encouraged by this.
 
 The installation uses the openshift-ansible and inside it specifically the openshift_ovirt ansible role. The integration between openshift and oVirt is tighter, and provides storage integration. If you need persistent volumes for your containers you can get that directly from oVirt using the ovirt-volume-provisioner and ovirt-flexvolume-driver.
 
 For the sake of simplicity, this installation will be an all-in-one Openshift cluster, on a single VM. On top of that
-we would run a classic web stack, node.js + postgres. Postgres will get a persistent volume from oVirt using its flexvolume driver.
+we would run a classic web stack, Node.js + Postgres. Postgres will get a persistent volume from oVirt using its flexvolume driver.
 
 ## Single shell file installation! \0/
 
@@ -77,7 +77,7 @@ NAME                      DESIRED   CURRENT   READY     UP-TO-DATE   AVAILABLE  
 ovirt-flexvolume-driver   1         1         1         1            1           <none>          59m
 ```
 
-Ready to go! Let's deploy nodejs + postgresql with a persistent disk from ovirt
+### Ready to go! Let's deploy nodejs + postgresql with a persistent disk from ovirt
 
 ### Create persistent Postgresql database disk
 
@@ -117,7 +117,7 @@ To demonstrate the oVirt created the disk, let look for a disk with name as the 
 <status>ok</status>
 ```
 
-Create a postgres deployment:
+### Create a postgres deployment:
 ```bash
 oc new-app -e \
  POSTGRESQL_USER=app -e POSTGRESQL_PASSWORD=app -e POSTGRESQL_DATABASE=app \

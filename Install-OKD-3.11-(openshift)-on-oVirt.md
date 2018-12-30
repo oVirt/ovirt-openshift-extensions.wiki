@@ -25,11 +25,13 @@ Edit the `customization.yaml`:
 
 - Choose the oVirt cluster and data domain you want if you don't want 'Default'
    ```
-  `openshift_ovirt_cluster: yours
-  `openshift_ovirt_data_store: yours
+  openshift_ovirt_cluster: yours
+  openshift_ovirt_data_store: yours
    ```
 - Unmark the memory check if you don't change the VM default memory for this install is 8Gb
-  ```openshift_disable_check: memory_availability,disk_availability,docker_image_availability```
+  ```
+  openshift_disable_check: memory_availability,disk_availability,docker_image_availability
+  ```
 
 - Domain name of the setup. The setup will create a VM with the name master0.$public_hosted_zone here. It will 
   be used for all the components of the setup
@@ -38,8 +40,21 @@ Edit the `customization.yaml`:
 For a more complete list of customization please (refer to the vars.yaml](https://github.com/oVirt/ovirt-openshift-extensions/blob/master/automation/ci/vars.yaml) packed into the container.
 
 ### Install
-Now run the install.sh. What is would do is the following:
+Now run the install.sh.
+
+```console
+bash install.sh
+```
+
+What it would do is the following:
 1. Pull the ovirt-openshift-installer container and run it
-2. this would download the 
+2. It will download centos cloud image and import it into oVirt (set by `qcow_url`)
+3. Create a VM named master0.example.com based on the template above (set by `public_hosted_zone`) 
+4. Cloud init will configure repositories, network, ovirt-guest-agent etc (set by `cloud_init_script_master`)
+5. The Vm will dynamically be inserted into an ansible inventory, under `master`, `compute`, and `etc` groups
+6. Openshift-ansible main playbooks are called - `prerequisite.yml` and `deploy_cluster.yml`
+
+In the end there is a running all-in-one cluster running. Let's check it.
+
 
 WIP

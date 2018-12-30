@@ -117,3 +117,26 @@ To demonstrate the oVirt created the disk, let look for a disk with name as the 
 <status>ok</status>
 ```
 
+Create a postgres deployment:
+```bash
+oc new-app -e \
+ POSTGRESQL_USER=app -e POSTGRESQL_PASSWORD=app -e POSTGRESQL_DATABASE=app \
+docker.io/postgres
+```
+
+Now wire the persistent disk to postgres. Edit the deployment config
+```bash
+oc edit dc/postgres
+...
+ volumeMounts:
+        - mountPath: /var/lib/postgresql/data
+          name: postgres-volume-1
+
+...
+volumes:
+      - name: postgres-volume-1
+        persistentVolumeClaim:
+          claimName: 10g-pg-disk
+...
+```
+

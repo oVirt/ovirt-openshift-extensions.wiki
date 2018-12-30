@@ -77,4 +77,43 @@ NAME                      DESIRED   CURRENT   READY     UP-TO-DATE   AVAILABLE  
 ovirt-flexvolume-driver   1         1         1         1            1           <none>          59m
 ```
 
-Ready to go!
+Ready to go! Let's deploy nodejs + postgresql with a persistent disk from ovirt
+
+### Create persistent Postgresql database disk
+
+We need a 10Gb disk so we start with creating a storage claim.
+```bash
+curl  https://raw.githubusercontent.com/oVirt/ovirt-openshift-extensions/master/deployment/example/ovirt-storage-claim.yaml | vi -
+```
+The end result should be
+```yaml
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: 10g-pg-disk
+  annotations:
+    volume.beta.kubernetes.io/storage-class: ovirt
+spec:
+  storageClassName: ovirt
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+```
+Create the claim:
+```bash
+oc create -f 10gb-pg-disk.yaml
+
+[root@master0 ~]# oc get pvc/10g-pg-disk
+NAME          STATUS    VOLUME                                     CAPACITY      ACCESS MODES   STORAGECLASS   AGE
+10g-pg-disk   Bound     pvc-40f9c4e6-0c34-11e9-8188-001a4a160100   10737418240   RWO            ovirt          11s
+
+```
+
+To demonstrate the oVirt created the disk, let look for a disk with name as the VOLUME name of the claim:
+```bash
+[root@master0 ~]# curl -k -u admin@internal 'https://rgolan.usersys.redhat.com:28443/ovirt-engine/api/disks?search=name=pvc-40f9c4e6-0c34-11e9-8188-001a4a160100'  | grep status
+<status>ok</status>
+```
+

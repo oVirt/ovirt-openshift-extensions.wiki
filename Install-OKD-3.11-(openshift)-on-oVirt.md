@@ -1,4 +1,4 @@
-DRAFT - WIP
+DRAFT - WIP \
 Installing OKD on oVirt has many advantages, and its also a lot easier these days. Admins and users who like to take container platform management for a spin, on oVirt will be encouraged by this.
 
 The installation uses the openshift-ansible and inside it specifically the openshift_ovirt ansible role. The integration between openshift and oVirt is tighter, and provides storage integration. If you need persistent volumes for your containers you can get that directly from oVirt using the ovirt-volume-provisioner and ovirt-flexvolume-driver.
@@ -14,28 +14,32 @@ The install.sh has one dependency, it needs to have 'podman' installed, all the 
 `dnf install podman` will do, [for other ways to install podman consult the readme](https://github.com/containers/libpod/blob/master/docs/tutorials/podman_tutorial.md)
 
 ### Get the install.sh and customize
-```
+```console
 curl -O "https://raw.githubusercontent.com/oVirt/ovirt-openshift-extensions/master/automation/ci/{install.sh,customization.yaml}"
 ```
 
 Edit the `customization.yaml`:
 
 - Put the engine details in engine_url
- ```engine_url: https://ovirt-engine-fqdn/ovirt-engine/api````
+ ```yaml
+engine_url: https://ovirt-engine-fqdn/ovirt-engine/api
+```
 
 - Choose the oVirt cluster and data domain you want if you don't want 'Default'
-   ```
+  ```yaml
   openshift_ovirt_cluster: yours
   openshift_ovirt_data_store: yours
-   ```
-- Unmark the memory check if you don't change the VM default memory for this install is 8Gb
   ```
+- Unmark the memory check if you don't change the VM default memory for this install is 8Gb
+  ```yaml
   openshift_disable_check: memory_availability,disk_availability,docker_image_availability
   ```
 
 - Domain name of the setup. The setup will create a VM with the name master0.$public_hosted_zone here. It will 
   be used for all the components of the setup
-  ```public_hosted_zone=example.com```
+  ```yaml
+  public_hosted_zone: example.com
+  ```
 
 For a more complete list of customization please (refer to the vars.yaml](https://github.com/oVirt/ovirt-openshift-extensions/blob/master/automation/ci/vars.yaml) packed into the container.
 

@@ -103,14 +103,15 @@ Create a new-app based on this deployment. The parameters will create the proper
 
 ```bash
 oc new-app postgresql-persistent.json \
-  -p DATABASE_SERVICE_NAME=postgresql \
-  -p POSTGRESQL_DATABASE=testdb \
-  -p POSTGRESQL_PASSWORD=testdb \
-  -p POSTGRESQL_USER=testdb \
-  -p VOLUME_CAPACITY=10Gi \
-  -p MEMORY_LIMIT=512M \
-  -p POSTGRESQL_VERSION=10 \
-  -p NAMESPACE=default
+  -e DATABASE_SERVICE_NAME=postgresql \
+  -e POSTGRESQL_DATABASE=testdb \
+  -e POSTGRESQL_PASSWORD=testdb \
+  -e POSTGRESQL_USER=testdb \
+  -e VOLUME_CAPACITY=10Gi \
+  -e MEMORY_LIMIT=512M \
+  -e POSTGRESQL_VERSION=10 \
+  -e NAMESPACE=default \
+  centos/postgresql-10-centos7
 ```
 
 The disk is being created in oVirt for us, by the persistent storage claim
@@ -120,63 +121,26 @@ NAME         STATUS    VOLUME                                     CAPACITY      
 postgresql   Bound     pvc-70a8ea75-0e03-11e9-8188-001a4a160100   10737418240   RWO            ovirt          5m
 ```
 
-
-We need a 10Gb disk so we start with creating a storage claim.
-```bash
-curl  https://raw.githubusercontent.com/oVirt/ovirt-openshift-extensions/master/deployment/example/ovirt-storage-claim.yaml | vi -
-```
-The end result should be
-```yaml
-kind: PersistentVolumeClaim
-apiVersion: v1
-metadata:
-  name: 10g-pg-disk
-  annotations:
-    volume.beta.kubernetes.io/storage-class: ovirt
-spec:
-  storageClassName: ovirt
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 10Gi
-```
-Create the claim:
-```bash
-oc create -f 10gb-pg-disk.yaml
-
-[root@master0 ~]# oc get pvc/10g-pg-disk
-NAME          STATUS    VOLUME                                     CAPACITY      ACCESS MODES   STORAGECLASS   AGE
-10g-pg-disk   Bound     pvc-40f9c4e6-0c34-11e9-8188-001a4a160100   10737418240   RWO            ovirt          11s
-
-```
-
 To demonstrate the oVirt created the disk, let look for a disk with name as the VOLUME name of the claim:
 ```bash
-[root@master0 ~]# curl -k -u admin@internal 'https://rgolan.usersys.redhat.com:28443/ovirt-engine/api/disks?search=name=pvc-40f9c4e6-0c34-11e9-8188-001a4a160100'  | grep status
+[root@master0 ~]# curl -k -u admin@internal 'https://ovirt-engine-fqdn/ovirt-engine/api/disks?search=name=pvc-70a8ea75-0e03-11e9-8188-001a4a160100'  | grep status
 <status>ok</status>
 ```
 
-### Create a postgres deployment:
+Postgresl is ready with a persistent disk for its data!
 ```bash
-oc new-app -e \
- POSTGRESQL_USER=app -e POSTGRESQL_PASSWORD=app -e POSTGRESQL_DATABASE=app \
-docker.io/postgres
-```
+oc rsh postgresql-10-centos7-1-89ldp
+psql testdb testdb -c "\l"
+                                 List of databases
+   Name    |  Owner   | Encoding |  Collate   |   Ctype    |   Access privileges   
+-----------+----------+----------+------------+------------+-----------------------
+ postgres  | postgres | UTF8     | en_US.utf8 | en_US.utf8 | 
+ template0 | postgres | UTF8     | en_US.utf8 | en_US.utf8 | =c/postgres          +
+           |          |          |            |            | postgres=CTc/postgres
+ template1 | postgres | UTF8     | en_US.utf8 | en_US.utf8 | =c/postgres          +
+           |          |          |            |            | postgres=CTc/postgres
+ testdb    | testdb   | UTF8     | en_US.utf8 | en_US.utf8 | 
+(4 rows)
 
-Now wire the persistent disk to postgres. Edit the deployment config
-```bash
-oc edit dc/postgres
-...
- volumeMounts:
-        - mountPath: /var/lib/postgresql/data
-          name: postgres-volume-1
-
-...
-volumes:
-      - name: postgres-volume-1
-        persistentVolumeClaim:
-          claimName: 10g-pg-disk
-...
 ```
 

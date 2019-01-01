@@ -77,9 +77,49 @@ NAME                      DESIRED   CURRENT   READY     UP-TO-DATE   AVAILABLE  
 ovirt-flexvolume-driver   1         1         1         1            1           <none>          59m
 ```
 
+In case the router is not scheduled, label the node with this:
+```bash
+ oc label node master0.example.com  "node-router=true"
+```
+
+Make sure that oVirt storage class is the default, so all future claims will be created by it's provisioner.
+
+```bash
+oc patch sc/ovirt -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+```
+
 ### Ready to go! Let's deploy nodejs + postgresql with a persistent disk from ovirt
 
-### Create persistent Postgresql database disk
+### Deploy persistent Postgres container with its storage from oVirt
+
+A persistent deployment means that `/var/lib/pgsql/data` where the data is saved will be kept on a persistent
+volume disk. First let's pull a template of a persistent postgres deployment:
+
+```bash
+curl -O https://raw.githubusercontent.com/openshift/library/master/arch/x86_64/official/postgresql/templates/postgresql-persistent.json
+```
+
+Create a new-app based on this deployment. The parameters will create the proper persistent volume claim.
+
+```bash
+oc new-app postgresql-persistent.json \
+  -p DATABASE_SERVICE_NAME=postgresql \
+  -p POSTGRESQL_DATABASE=testdb \
+  -p POSTGRESQL_PASSWORD=testdb \
+  -p POSTGRESQL_USER=testdb \
+  -p VOLUME_CAPACITY=10Gi \
+  -p MEMORY_LIMIT=512M \
+  -p POSTGRESQL_VERSION=10 \
+  -p NAMESPACE=default
+```
+
+The disk is being created in oVirt for us, by the persistent storage claim
+```bash
+[root@master0 ~]# oc get pvc/postgresql
+NAME         STATUS    VOLUME                                     CAPACITY      ACCESS MODES   STORAGECLASS   AGE
+postgresql   Bound     pvc-70a8ea75-0e03-11e9-8188-001a4a160100   10737418240   RWO            ovirt          5m
+```
+
 
 We need a 10Gb disk so we start with creating a storage claim.
 ```bash

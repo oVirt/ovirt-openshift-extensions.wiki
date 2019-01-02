@@ -78,13 +78,13 @@ ovirt-flexvolume-driver   1         1         1         1            1          
 ```
 
 In case the router is not scheduled, label the node with this:
-```bash
+```console
  oc label node master0.example.com  "node-router=true"
 ```
 
 Make sure that oVirt storage class is the default, so all future claims will be created by it's provisioner.
 
-```bash
+```console
 oc patch sc/ovirt -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
 ```
 
@@ -95,13 +95,13 @@ oc patch sc/ovirt -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/i
 A persistent deployment means that `/var/lib/pgsql/data` where the data is saved will be kept on a persistent
 volume disk. First let's pull a template of a persistent postgres deployment:
 
-```bash
+```console
 curl -O https://raw.githubusercontent.com/openshift/library/master/arch/x86_64/official/postgresql/templates/postgresql-persistent.json
 ```
 
 Create a new-app based on this deployment. The parameters will create the proper persistent volume claim.
 
-```bash
+```console
 oc new-app postgresql-persistent.json \
   -e DATABASE_SERVICE_NAME=postgresql \
   -e POSTGRESQL_DATABASE=testdb \
@@ -121,16 +121,21 @@ NAME         STATUS    VOLUME                                     CAPACITY      
 postgresql   Bound     pvc-70a8ea75-0e03-11e9-8188-001a4a160100   10737418240   RWO            ovirt          5m
 ```
 
-To demonstrate the oVirt created the disk, let look for a disk with name as the VOLUME name of the claim:
+To demonstrate that oVirt created the disk, lets look for a disk with name as the VOLUME name of the claim:
 ```bash
-[root@master0 ~]# curl -k -u admin@internal 'https://ovirt-engine-fqdn/ovirt-engine/api/disks?search=name=pvc-70a8ea75-0e03-11e9-8188-001a4a160100'  | grep status
+[root@master0 ~]# curl -k  \
+  -u admin@internal \
+  'https://ovirt-engine-fqdn/ovirt-engine/api/disks?search=name=pvc-70a8ea75-0e03-11e9-8188-001a4a160100'  \
+  | grep status
 <status>ok</status>
 ```
 
 Postgresl is ready with a persistent disk for its data!
+
+Connect to the `testdb`:
 ```bash
-oc rsh postgresql-10-centos7-1-89ldp
-psql testdb testdb -c "\l"
+[root@master0 ~]# oc rsh postgresql-10-centos7-1-89ldp
+sh-4.2$ psql testdb testdb -c "\l"
                                  List of databases
    Name    |  Owner   | Encoding |  Collate   |   Ctype    |   Access privileges   
 -----------+----------+----------+------------+------------+-----------------------

@@ -44,7 +44,7 @@ Edit the `customization.yaml`:
 For a more complete list of customization please (refer to the vars.yaml](https://github.com/oVirt/ovirt-openshift-extensions/blob/master/automation/ci/vars.yaml) packed into the container.
 
 ### Install
-Now run the install.sh.
+Run the install.sh to start the installation.
 
 ```bash
 bash install.sh
@@ -52,13 +52,13 @@ bash install.sh
 
 What it would do is the following:
 1. Pull the ovirt-openshift-installer container and run it
-2. It will download centos cloud image and import it into oVirt (set by `qcow_url`)
-3. Create a VM named master0.example.com based on the template above (set by `public_hosted_zone`) 
+2. Download centos cloud image and import it into oVirt (set by `qcow_url`)
+3. Create a VM named master0.example.com based on the template above (domain name is set by `public_hosted_zone`) 
 4. Cloud init will configure repositories, network, ovirt-guest-agent etc (set by `cloud_init_script_master`)
-5. The Vm will dynamically be inserted into an ansible inventory, under `master`, `compute`, and `etc` groups
-6. Openshift-ansible main playbooks are called - `prerequisite.yml` and `deploy_cluster.yml`
+5. The VM will dynamically be inserted into an ansible inventory, under `master`, `compute`, and `etc` groups
+6. Openshift-ansible main playbooks are executed - `prerequisite.yml` and `deploy_cluster.yml` to install OKD
 
-In the end there is a running all-in-one cluster running. Let's check it.
+In the end there is an all-in-one cluster running. Let's check it out.
 
 ```bash
 [root@master0 ~]# oc get nodes
@@ -82,9 +82,11 @@ In case the router is not scheduled, label the node with this:
  oc label node master0.example.com  "node-router=true"
 ```
 
-Make sure that oVirt storage class is the default, so all future claims will be created by it's provisioner.
+To make all the dynamic storage provisioning run through ovirt's provisioner, \
+we need to set oVirt's storage class the default. Note a storage class defines which ovirt storage domain will \
+be used to provision the disks. Also it will set the disk type, thin/thick provision with thin the default.
 
-```console
+```bash
 oc patch sc/ovirt -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
 ```
 

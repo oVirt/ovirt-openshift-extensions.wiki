@@ -67,7 +67,7 @@ master0.example.com   Ready     compute,infra,master   1h        v1.11.0+d4cacc0
 ```
 
 Check oVirt's extensions
-```bash
+```console
 [root@master0 ~]# oc get deploy/ovirt-volume-provisioner
 NAME                       DESIRED   CURRENT   UP-TO-DATE   AVAILABLE   AGE
 ovirt-volume-provisioner   1         1         1            1           57m
@@ -79,7 +79,7 @@ ovirt-flexvolume-driver   1         1         1         1            1          
 
 In case the router is not scheduled, label the node with this:
 ```console
- oc label node master0.example.com  "node-router=true"
+[root@master0 ~]# oc label node master0.example.com  "node-router=true"
 ```
 
 To make all the dynamic storage provisioning run through ovirt's provisioner, \
@@ -87,7 +87,7 @@ we need to set oVirt's storage class the default. Note a storage class defines w
 be used to provision the disks. Also it will set the disk type, thin/thick provision with thin the default.
 
 ```bash
-oc patch sc/ovirt -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+console oc patch sc/ovirt -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
 ```
 
 ### Ready to go! Let's deploy nodejs + postgresql with a persistent disk from ovirt

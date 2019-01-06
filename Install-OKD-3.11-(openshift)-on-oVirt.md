@@ -1,12 +1,13 @@
-DRAFT - WIP \
-Installing OKD on oVirt has many advantages, and its also a lot easier these days. Admins and users who like to take container platform management for a spin, on oVirt will be encouraged by this.
+> DRAFT - WIP
 
-The installation uses the openshift-ansible and inside it specifically the openshift_ovirt ansible role. The integration between openshift and oVirt is tighter, and provides storage integration. If you need persistent volumes for your containers you can get that directly from oVirt using the ovirt-volume-provisioner and ovirt-flexvolume-driver.
+Installing OKD on oVirt has many advantages, and its also got a lot easier these days. Admins and users who like to take container platform management for a spin, on oVirt, will be encouraged by this.
+
+The installation uses the [openshift-ansible](https://github.com/openshift/openshift-ansible) and inside it specifically the `openshift_ovirt` ansible-role. The integration between openshift and oVirt is tighter, and provides storage integration. If you need persistent volumes for your containers you can get that directly from oVirt using the **ovirt-volume-provisioner** and** ovirt-flexvolume-driver**.
 
 For the sake of simplicity, this installation will be an all-in-one Openshift cluster, on a single VM. On top of that
 we would run a classic web stack, Node.js + Postgres. Postgres will get a persistent volume from oVirt using its flexvolume driver.
 
-## Single shell file installation! \0/
+## Single shell file installation
 
 Dropping to shell - this [install.sh](https://github.com/oVirt/ovirt-openshift-extensions/blob/master/automation/ci/install.sh) is a wrapper for installation of ovirt-openshift-installer container, it uses asible-playbook and has 2 main playbooks - 1 - install_okd.yaml and install_extensions.yaml. The latter is mainly for installing ovirt storage plugins.
 
@@ -43,7 +44,8 @@ Edit the `customization.yaml`:
 
 For a more complete list of customization please (refer to the vars.yaml](https://github.com/oVirt/ovirt-openshift-extensions/blob/master/automation/ci/vars.yaml) packed into the container.
 
-### Install
+## Install
+
 Run the install.sh to start the installation.
 
 ```console
@@ -87,10 +89,10 @@ we need to set oVirt's storage class the default. Note a storage class defines w
 be used to provision the disks. Also it will set the disk type, thin/thick provision with thin the default.
 
 ```console
-# oc patch sc/ovirt -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+[root@master ~]# oc patch sc/ovirt -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
 ```
 
-### Ready to go! Let's deploy nodejs + postgresql with a persistent disk from ovirt
+### Ready to go! Let's deploy mini messaging app written in java + postgresql with a persistent disk from ovirt.
 
 ### Deploy persistent Postgres container with its storage from oVirt
 
@@ -101,7 +103,7 @@ volume disk. First let's pull a template of a persistent postgres deployment:
 [root@master ~]# curl -O https://raw.githubusercontent.com/openshift/library/master/arch/x86_64/official/postgresql/templates/postgresql-persistent.json
 ```
 
-Create a new-app based on this deployment. The parameters will create the proper persistent volume claim.
+Create a new-app based on this deployment. The parameters will create the proper persistent volume claim:
 
 ```console
 [root@master ~]# oc new-app postgresql-persistent.json \
@@ -116,7 +118,8 @@ Create a new-app based on this deployment. The parameters will create the proper
   centos/postgresql-10-centos7
 ```
 
-The disk is being created in oVirt for us, by the persistent storage claim
+The disk is being created in oVirt for us, by the persistent storage claim:
+
 ```console
 [root@master0 ~]# oc get pvc/postgresql
 NAME         STATUS    VOLUME                                     CAPACITY      ACCESS MODES   STORAGECLASS   AGE
@@ -124,6 +127,7 @@ postgresql   Bound     pvc-70a8ea75-0e03-11e9-8188-001a4a160100   10737418240   
 ```
 
 To demonstrate that oVirt created the disk, lets look for a disk with name as the VOLUME name of the claim:
+
 ```console
 [root@master0 ~]# curl -k  \
   -u admin@internal \
@@ -132,14 +136,14 @@ To demonstrate that oVirt created the disk, lets look for a disk with name as th
 <status>ok</status>
 ```
 
-Postgresl is ready with a persistent disk for its data!
+Postgresql is ready with a persistent disk for its data!
 
-Connect to the `testdb`:
+Connect to the postgresql container:
 ```console
 [root@master0 ~]# oc rsh postgresql-10-centos7-1-89ldp
 ```
 
-Query the db:
+Query the `testdb` db:
 ```console
 sh-4.2$ psql testdb testdb -c "\l"
                                  List of databases

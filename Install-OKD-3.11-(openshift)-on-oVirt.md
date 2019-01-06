@@ -93,7 +93,7 @@ be used to provision the disks. Also it will set the disk type, thin/thick provi
 [root@master ~]# oc patch sc/ovirt -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
 ```
 
-[![asciicast](https://asciinema.org/a/219938.svg)](https://asciinema.org/a/219938)
+[![asciicast](https://asciinema.org/a/219956.svg)](https://asciinema.org/a/219956)
 
 ### Ready to go! Let's deploy mini messaging app written in java + postgresql with a persistent disk from ovirt.
 

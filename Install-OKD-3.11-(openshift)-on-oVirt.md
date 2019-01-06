@@ -49,7 +49,7 @@ For a more complete list of customization please (refer to the vars.yaml](https:
 Run the install.sh to start the installation.
 
 ```console
-[bastion ~]# bash install.sh
+[user@bastion ~]# bash install.sh
 ```
 
 What it would do is the following:
@@ -61,6 +61,7 @@ What it would do is the following:
 6. Openshift-ansible main playbooks are executed - `prerequisite.yml` and `deploy_cluster.yml` to install OKD
 
 In the end there is an all-in-one cluster running. Let's check it out.
+
 
 ```console
 [root@master0 ~]# oc get nodes
@@ -91,6 +92,8 @@ be used to provision the disks. Also it will set the disk type, thin/thick provi
 ```console
 [root@master ~]# oc patch sc/ovirt -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
 ```
+
+[![asciicast](https://asciinema.org/a/219938.svg)](https://asciinema.org/a/219938)
 
 ### Ready to go! Let's deploy mini messaging app written in java + postgresql with a persistent disk from ovirt.
 
@@ -157,5 +160,11 @@ sh-4.2$ psql testdb testdb -c "\l"
  testdb    | testdb   | UTF8     | en_US.utf8 | en_US.utf8 | 
 (4 rows)
 
+### Deploy a demo message-logger application
+I wrote a demo application in java on thorntail(former wildfly-swarm), that will persist messages to the db.
+We will create the application from git sources:
+
+```console
+[root@master0 ~]# oc new-app https://github.com/
 ```
 

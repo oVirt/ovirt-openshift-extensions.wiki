@@ -46,8 +46,8 @@ For a more complete list of customization please (refer to the vars.yaml](https:
 ### Install
 Run the install.sh to start the installation.
 
-```bash
-bash install.sh
+```console
+[bastion ~]# bash install.sh
 ```
 
 What it would do is the following:
@@ -60,7 +60,7 @@ What it would do is the following:
 
 In the end there is an all-in-one cluster running. Let's check it out.
 
-```bash
+```console
 [root@master0 ~]# oc get nodes
 NAME                         STATUS    ROLES                  AGE       VERSION
 master0.example.com   Ready     compute,infra,master   1h        v1.11.0+d4cacc0
@@ -86,8 +86,8 @@ To make all the dynamic storage provisioning run through ovirt's provisioner, \
 we need to set oVirt's storage class the default. Note a storage class defines which ovirt storage domain will \
 be used to provision the disks. Also it will set the disk type, thin/thick provision with thin the default.
 
-```bash
-console oc patch sc/ovirt -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+```console
+# oc patch sc/ovirt -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
 ```
 
 ### Ready to go! Let's deploy nodejs + postgresql with a persistent disk from ovirt
@@ -98,13 +98,13 @@ A persistent deployment means that `/var/lib/pgsql/data` where the data is saved
 volume disk. First let's pull a template of a persistent postgres deployment:
 
 ```console
-curl -O https://raw.githubusercontent.com/openshift/library/master/arch/x86_64/official/postgresql/templates/postgresql-persistent.json
+[root@master ~]# curl -O https://raw.githubusercontent.com/openshift/library/master/arch/x86_64/official/postgresql/templates/postgresql-persistent.json
 ```
 
 Create a new-app based on this deployment. The parameters will create the proper persistent volume claim.
 
 ```console
-oc new-app postgresql-persistent.json \
+[root@master ~]# oc new-app postgresql-persistent.json \
   -e DATABASE_SERVICE_NAME=postgresql \
   -e POSTGRESQL_DATABASE=testdb \
   -e POSTGRESQL_PASSWORD=testdb \
@@ -117,14 +117,14 @@ oc new-app postgresql-persistent.json \
 ```
 
 The disk is being created in oVirt for us, by the persistent storage claim
-```bash
+```console
 [root@master0 ~]# oc get pvc/postgresql
 NAME         STATUS    VOLUME                                     CAPACITY      ACCESS MODES   STORAGECLASS   AGE
 postgresql   Bound     pvc-70a8ea75-0e03-11e9-8188-001a4a160100   10737418240   RWO            ovirt          5m
 ```
 
 To demonstrate that oVirt created the disk, lets look for a disk with name as the VOLUME name of the claim:
-```bash
+```console
 [root@master0 ~]# curl -k  \
   -u admin@internal \
   'https://ovirt-engine-fqdn/ovirt-engine/api/disks?search=name=pvc-70a8ea75-0e03-11e9-8188-001a4a160100'  \
@@ -135,8 +135,12 @@ To demonstrate that oVirt created the disk, lets look for a disk with name as th
 Postgresl is ready with a persistent disk for its data!
 
 Connect to the `testdb`:
-```bash
+```console
 [root@master0 ~]# oc rsh postgresql-10-centos7-1-89ldp
+```
+
+Query the db:
+```console
 sh-4.2$ psql testdb testdb -c "\l"
                                  List of databases
    Name    |  Owner   | Encoding |  Collate   |   Ctype    |   Access privileges   
